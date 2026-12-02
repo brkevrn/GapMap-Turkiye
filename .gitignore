@@ -1,0 +1,42 @@
+# Data (large / licensed - never commit, see README.md)
+data/raw/*
+data/interim/*
+data/processed/*
+data/external/*
+!data/**/.gitkeep
+*.parquet
+*.tif
+*.tiff
+*.pbf
+*.csv.gz
+*.zip
+
+# Models and generated reports
+models/
+reports/output/
+*.pkl
+*.joblib
+*.cbm
+*.pt
+
+# Secrets
+.env
+
+# Python / build / training scratch
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.tmp
+catboost_info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.ipynb_checkpoints/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,162 @@
+# GapMap Türkiye – central configuration.
+# Every script reads this file; change values here, not in code.
+
+project:
+  name: GapMap Türkiye
+  country_iso3: TUR
+  crs: EPSG:4326
+
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  external: data/external
+  models: models
+  boundary: data/external/turkey_adm0.geojson   # country outline (see data/README.md)
+  provinces: data/external/turkey_adm1.geojson  # province outlines for validation & maps
+
+grid:
+  analysis_resolution: 9    # ~0.105 km² (~400 m) inhabited-only Res-9 micro-blocks nationwide
+  siting_resolution: 9      # ~0.105 km² target micro-block; k=0 self-hexagon attribution
+  cv_block_resolution: 4    # in-memory spatial GroupKFold block (~1,770 km²) for CV only
+
+ookla:
+  type: fixed               # fixed | mobile
+  year: 2025
+  quarter: 4
+  # Bounding box used to pre-filter the global file before the exact grid join
+  bbox: [25.5, 35.7, 45.0, 42.2]   # [min_lon, min_lat, max_lon, max_lat]
+
+opencellid:
+  mcc: 286                  # Turkey
+  operators:                # MNC -> operator name
+    1: Turkcell
+    2: Vodafone
+    3: Türk Telekom
+  radios: [GSM, UMTS, LTE, NR]
+
+labels:
+  # ITU / UN Tech Envoy 2030 target: fixed broadband subscriptions >= 10 Mb/s
+  underserved_kbps: 10000
+  min_tests: 5              # hexes with fewer tests are treated as "unmeasured"
+
+features:
+  site_count_radius_km: 5
+
+model:
+  target: fixed             # fixed | mobile – which Ookla speed to predict (log1p of download kbps)
+  min_tests_train: 5        # clean 2025 benchmark evaluation & map truth threshold (>=5 tests)
+  use_8q_training_panel: true       # drift-calibrated 2024-2025 8Q panel for training (eval remains strictly 2025 >=5)
+  empirical_bayes_weighting: true   # Fay-Herriot precision weighting IPW * n / (n + kappa) recovering 3-4 test rural blocks
+  min_tests_train_eb: 3             # minimum pooled tests when empirical_bayes_weighting=true (+24,292 rural blocks)
+  ensemble_stacking: true           # Checkpoint B: 3-family OOF simplex stack (CatBoost + XGBoost + LightGBM)
+  cross_target_chaining: true       # Checkpoint B: Level-2 logit meta-stacking chaining pred_log_speed + pred_log_latency
+  satclip_pca_components: 12        # Checkpoint C: local offline Microsoft SatCLIP-ViT16-L40 strictly in-fold PCA-12
+  spatial_gnn_enabled: true         # Checkpoint C: Stage-3 Terrain-Aware Residual PE-GNN blended with Matérn-3/2 Kriging
+  reweight_mode: ipw        # ipw | population | tests | none – inverse propensity bias correction
+  reweight_max_ratio: 10.0  # cap extreme sample weights for stability
+  min_clf_precision: 0.30   # CV audit precision floor for calibrated risk score (serving status strictly uses <10 Mb/s ITU benchmark)
+  kriging_enabled: true     # Hybrid Spatial ML: Matérn-3/2 Simple Kriging on OOF residuals
+  kriging_neighbors: 16     # local measured neighbors for vectorized Simple Kriging
+  features:                 # strict physical/demographic/telecom/EO/OSM anchor/corridor features ONLY (zero k1/k2 pop, zero BTK/TUIK)
+    - population
+    - pop_density_km2
+    - viirs_ntl_mean
+    - osm_building_count
+    - building_area_m2
+    - building_density_km2
+    - mean_building_area_m2
+    - pop_per_building
+    - osm_road_segments
+    - commercial_poi_count
+    - schools_count
+    - health_facilities_count
+    - public_institutions_count
+    - commercial_hubs_count
+    - dist_any_km
+    - dist_lte_km
+    - dist_turkcell_km
+    - dist_vodafone_km
+    - dist_turk_telekom_km
+    - sites_5km
+    - lte_sites_2km
+    - lte_sites_10km
+    - operator_count_5km
+    - los_obstruction_m
+    - elevation_m
+    - slope_deg
+    - roughness_m
+    - dist_road_km
+    - dist_town_km
+    - dist_city_km
+    - mobile_download_kbps
+    - mobile_latency_ms
+    - mobile_upload_kbps
+    - mobile_upload_ratio
+    - dist_power_line_km
+    - dist_railway_km
+    - dist_motorway_km
+    - dist_telecom_node_km
+    - dist_ixp_km
+    - viirs_ntl_mean_2km
+    - building_density_2km
+    - osm_road_density_2km
+    - anchor_density_2km
+    - rwi_score
+    - rwi_error
+    - ghsl_height_mean_m
+    - ghsl_height_max_m
+    - built_volume_m3
+  n_splits: 5
+  random_state: 42
+  shap_top_k: 5             # precomputed SHAP reasons per hex stored in shap_reasons.parquet
+  lgbm_params:
+    n_estimators: 400
+    learning_rate: 0.03
+    num_leaves: 31
+    max_depth: 6
+    min_child_samples: 80
+    subsample: 0.8
+    subsample_freq: 1
+    colsample_bytree: 0.8
+    reg_alpha: 1.0
+    reg_lambda: 5.0
+  catboost_params:
+    iterations: 750
+    learning_rate: 0.04
+    depth: 7
+    l2_leaf_reg: 8.0
+  xgboost_params:
+    n_estimators: 420
+    learning_rate: 0.03
+    max_depth: 6
+    min_child_weight: 35.0
+    subsample: 0.8
+    colsample_bytree: 0.8
+    reg_alpha: 1.0
+    reg_lambda: 6.0
+  lgbm_clf_params:
+    n_estimators: 200
+    learning_rate: 0.03
+    num_leaves: 15
+    max_depth: 4
+    min_child_samples: 80
+    subsample: 0.8
+    subsample_freq: 1
+    colsample_bytree: 0.8
+    reg_alpha: 2.0
+    reg_lambda: 10.0
+
+siting:
+  budget_sites: 100         # default number of priority sites to recommend (up to 1000)
+  coverage_k: 0             # strict self-hexagon (k=0) attribution — zero neighbor spillover
+  min_separation_k: 5       # spatial NMS (~1.9 km at Res-9) so each village gets at most 1 optimal block
+  use_cost_weights: false   # true to weight greedy gain by 1 / cost_weight
+
+improvement:
+  fast_broadband_kbps: 25000  # 25 Mb/s OECD/FCC fast-broadband upgrade ceiling (above 10 Mb/s ITU floor)
+  min_population: 150         # minimum residents in 0.11 km² block for non-institutional dense settlements
+  min_buildings: 25           # minimum Overture satellite buildings (eliminates empty rural fields)
+  min_inst_population: 25     # minimum residents when anchored by >=1 school, health or civic institution
+  max_sites_5km: 35           # exclude tower-saturated urban downtowns so upgrades target real radio headroom
+  min_score: 0.40             # composite 4-pillar ROI score floor (~4,500–5,000 high-conviction zones nationwide)

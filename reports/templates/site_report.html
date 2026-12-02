@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 5.5mm 9.5mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", "DejaVu Sans", Arial, sans-serif; font-size: 7.9pt; color: #0F172A; line-height: 1.22; margin: 0; }
+  .banner { background: #0F3D6E; color: #FFFFFF; padding: 2.3mm 3.8mm; border-radius: 2mm; margin-bottom: 1.7mm; }
+  .banner-top { width: 100%; border-collapse: collapse; }
+  .banner h1 { font-size: 11.5pt; margin: 0 0 0.4mm; }
+  .banner .sub { font-size: 7.3pt; color: #CBD5E1; margin: 0; }
+  .pill { display: inline-block; padding: 0.8mm 2.5mm; border-radius: 99px; font-size: 6.8pt; font-weight: 700; background: #1D4ED8; color: #FFFFFF; border: 1px solid #93C5FD; white-space: nowrap; text-align: center; line-height: 1.15; }
+  .exec-box { background: #EFF6FF; border-left: 3.5px solid #1D4ED8; border-radius: 0 2mm 2mm 0; padding: 1.3mm 2.6mm; margin-bottom: 1.6mm; }
+  .exec-box .eyebrow { font-size: 6.5pt; font-weight: 700; color: #1D4ED8; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 0.3mm; }
+  .exec-box p { margin: 0; font-size: 7.6pt; color: #1E293B; }
+  .sim-box { background: #EEF2FF; border: 1px solid #C7D2FE; border-left: 3.5px solid #4F46E5; border-radius: 0 2mm 2mm 0; padding: 1.2mm 2.6mm; margin-bottom: 1.5mm; font-size: 7.3pt; color: #1E1B4B; }
+  .sim-box .eyebrow { font-size: 6.3pt; font-weight: 700; color: #4338CA; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 0.2mm; }
+  .map-section { margin-bottom: 1.5mm; }
+  .chart-title { font-size: 6.9pt; font-weight: 700; color: #0F3D6E; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 0.45mm; }
+  table.kpi-grid { width: 100%; border-collapse: separate; border-spacing: 1.6mm 0; margin: 0 -1.6mm 1.5mm; }
+  .kpi { background: #F8FAFC; border: 1px solid #CBD5E1; border-top: 2.2px solid #0F3D6E; border-radius: 1.6mm; padding: 1.15mm 2mm; width: 25%; vertical-align: top; }
+  .kpi .lbl { font-size: 6.1pt; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.3px; }
+  .kpi .val { display: block; font-size: 9.8pt; font-weight: 700; color: #0F3D6E; margin: 0.25mm 0 0.1mm; }
+  .kpi .note { font-size: 6.2pt; color: #64748B; }
+  .pop-wrap { margin-bottom: 1.3mm; }
+  table.two-col { width: 100%; border-collapse: separate; border-spacing: 2mm 0; margin: 0 -2mm 1.4mm; }
+  table.two-col > tbody > tr > td { width: 50%; vertical-align: top; }
+  h2 { font-size: 7.7pt; color: #0F3D6E; margin: 1.1mm 0 0.75mm; border-bottom: 1px solid #CBD5E1; padding-bottom: 0.25mm; text-transform: uppercase; letter-spacing: 0.35px; }
+  .budget-panel { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 1.8mm; padding: 1.2mm 2mm; }
+  table.cost-tbl { width: 100%; border-collapse: collapse; font-size: 7pt; }
+  table.cost-tbl td { border-bottom: 1px solid #E2E8F0; padding: 0.5mm 0.8mm; }
+  table.cost-tbl td.num { text-align: right; font-weight: 700; color: #0F172A; white-space: nowrap; }
+  table.cost-tbl tr.total td { border-top: 1.4px solid #0F3D6E; border-bottom: 1.4px solid #0F3D6E; background: #EFF6FF; color: #0F3D6E; font-weight: 700; padding: 0.7mm 0.8mm; }
+  .funding-badge { display: inline-block; padding: 0.45mm 1.8mm; border-radius: 99px; font-size: 6.3pt; font-weight: 700; background: #DBEAFE; color: #1E3A8A; margin-bottom: 0.65mm; }
+  .econ-grid { width: 100%; border-collapse: separate; border-spacing: 1.2mm 0.75mm; margin: 0 -1.2mm 0.65mm; }
+  .econ-cell { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 1.2mm; padding: 0.7mm 1.3mm; width: 50%; }
+  .econ-cell .elbl { font-size: 5.9pt; color: #64748B; text-transform: uppercase; font-weight: 700; }
+  .econ-cell .eval { font-size: 8.2pt; font-weight: 700; color: #0F3D6E; }
+  .viab-note { font-size: 6.5pt; color: #334155; margin: 0.45mm 0 0; line-height: 1.18; }
+  table.drivers { width: 100%; border-collapse: collapse; font-size: 7pt; }
+  table.drivers th, table.drivers td { border-bottom: 1px solid #E2E8F0; padding: 0.6mm 1mm; text-align: left; }
+  table.drivers th { background: #F1F5F9; color: #334155; font-size: 6.3pt; text-transform: uppercase; }
+  .assess { color: #1E3A8A; font-weight: 600; }
+  .impact-box { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 1.8mm; padding: 1.2mm 2mm; font-size: 7pt; }
+  .impact-box ul { margin: 0.35mm 0 0; padding-left: 3.3mm; }
+  .impact-box li { margin-bottom: 0.3mm; }
+  .tech-strip { background: #0F172A; color: #E2E8F0; border-radius: 1.6mm; padding: 1mm 2.1mm; margin-top: 1mm; font-size: 6.5pt; }
+  .tech-strip b { color: #93C5FD; }
+  .foot { margin-top: 0.8mm; font-size: 5.85pt; color: #64748B; line-height: 1.16; }
+</style></head>
+<body>
+  <div class="banner">
+    <table class="banner-top"><tr>
+      <td>
+        <h1>
+          {% if simulation is defined and simulation %}
+            {{ project }} — Hexagon Simulation Effect &amp; Cost Report: {% if site.place_label %}{{ site.place_label }}{% else %}Priority Community{% endif %}{% if site.province %}, {{ site.province }}{% endif %}
+          {% else %}
+            {{ project }} — Priority Region Statistics Report: {% if site.place_label %}{{ site.place_label }}{% else %}Priority Community{% endif %}{% if site.province %}, {{ site.province }}{% endif %}
+          {% endif %}
+        </h1>
+        <p class="sub">
+          {% if site.rank %}National Priority <b>#{{ site.rank }} of {{ site.budget }}</b> · {% endif %}
+          {% if simulation is defined and simulation %}
+            Single-Hexagon RF Effect &amp; Proportional Distributed Cost Share · {{ simulation.station_profile_label or simulation.station_label }} · H3 Res-9
+          {% else %}
+            Location: {{ "%.3f°N, %.3f°E"|format(site.lat, site.lon) }} · Regional Connectivity Profile (~0.11 km², H3 Res-9)
+          {% endif %}
+        </p>
+      </td>
+      <td style="text-align:right; vertical-align:middle;">
+        <span class="pill">{% if simulation is defined and simulation %}HEXAGON SIM EFFECT{% else %}{{ site.suggested_action }}{% endif %}</span>
+      </td>
+    </tr></table>
+  </div>
+
+  <div class="exec-box">
+    <div class="eyebrow">{% if simulation is defined and simulation %}Priority Area Overview — Local Connectivity &amp; Simulated Station Impact{% else %}Regional Priority Summary — Why This Community Ranks High{% endif %}</div>
+    <p>{{ executive_summary }}</p>
+  </div>
+
+  {% if simulation is defined and simulation %}
+  <div class="sim-box">
+    <div class="eyebrow">Hexagon RF Signal &amp; Simulation Effect · {{ simulation.station_label }}</div>
+    <div>
+      Distance to station: <b>{{ "%.2f km"|format(simulation.dist_km) }}</b> ·
+      LoS: <b>{{ "Clear LoS" if simulation.los_clear else ("%.0f m ridge"|format(simulation.los_obstruction_m)) }}</b>{% if simulation.fresnel_clearance_pct is defined %} ({{ "%.0f%%"|format(simulation.fresnel_clearance_pct) }} Fresnel){% endif %} ·
+      RF Signal: <b>{% if simulation.rsrp_dbm is defined %}{{ "%.0f dBm"|format(simulation.rsrp_dbm) }} ({{ (simulation.signal_tier or "good") | upper }}){% else %}Good{% endif %}</b> ·
+      Local speed: <b>{{ "%.1f → %.1f Mb/s"|format(simulation.before_mbps, simulation.after_mbps) }}</b> (+{{ "%.1f Mb/s"|format(simulation.uplift_mbps) }}){% if simulation.newly_served_hexes %} · Footprint lifts <b>{{ simulation.newly_served_hexes }}</b> underserved block(s) ({{ "{:,.0f}".format(simulation.residents_newly_above_10mbps) }} res.){% endif %}.
+    </div>
+  </div>
+  {% endif %}
+
+  {% if map_cutout_html %}
+  <div class="map-section">
+    <div class="chart-title">Neighborhood Location Map ({{ site.place_label or site.province or "Target Area" }})</div>
+    {{ map_cutout_html | safe }}
+  </div>
+  {% endif %}
+
+  <table class="kpi-grid">
+    <tr>
+      <td class="kpi">
+        <div class="lbl">Nearest 4G Tower</div>
+        <span class="val">{{ "%.1f km"|format(site.nearest_lte_km) if site.nearest_lte_km is not none else "N/A" }}</span>
+        <div class="note">{{ site.sites_5km }} mobile towers within 5 km</div>
+      </td>
+      <td class="kpi">
+        <div class="lbl">Local Community</div>
+        <span class="val">{{ "{:,.0f}".format(site.catchment_population) }}</span>
+        <div class="note">{{ "{:,.0f}".format(site.catchment_underserved_pop) }} residents below 10 Mb/s</div>
+      </td>
+      <td class="kpi">
+        <div class="lbl">Schools &amp; Key Sites</div>
+        <span class="val">{{ site.schools_count }} / {{ (site.public_institutions_count or 0) + (site.commercial_hubs_count or 0) }}</span>
+        <div class="note">{{ site.schools_count }} edu · {{ site.health_facilities_count }} health{% if site.commercial_hubs_count %} · {{ site.commercial_hubs_count }} banks/malls{% endif %}</div>
+      </td>
+      <td class="kpi">
+        {% if simulation is defined and simulation and economics %}
+        <div class="lbl">Hexagon Cost Share</div>
+        <span class="val">{{ simulation.allocated_capex_display or economics.total_capex_display }}</span>
+        <div class="note">{{ "%.1f%%"|format(simulation.allocated_cost_share_pct or 0) }} of {{ economics.total_capex_display }} ({{ simulation.affected_hexes }} blocks)</div>
+        {% else %}
+        <div class="lbl">Speed &amp; Terrain</div>
+        <span class="val">{{ "%.1f Mb/s"|format((site.measured_download_kbps or site.mean_pred_download_kbps) / 1000.0) }}</span>
+        <div class="note">{{ site.terrain_cost_tier }} · {{ "%.0f m"|format(site.elevation_m) }}</div>
+        {% endif %}
+      </td>
+    </tr>
+  </table>
+
+  <div class="pop-wrap">
+    {{ population_bar_svg | safe }}
+  </div>
+
+  <table class="two-col">
+    <tr>
+      <td>
+        <div class="chart-title">Current Speed vs. Projected Speed After Expansion (Mb/s)</div>
+        {{ speed_chart_svg | safe }}
+      </td>
+      <td>
+        <div class="chart-title">Key Local Conditions Influencing Connectivity</div>
+        {{ shap_chart_svg | safe }}
+      </td>
+    </tr>
+  </table>
+
+  {% if simulation is defined and simulation and economics %}
+  <h2>
+    Distributed Station Cost Allocation for This Hexagon ({{ "%.1f%%"|format(simulation.allocated_cost_share_pct or 0) }} Share of {{ simulation.affected_hexes }} Impacted Micro-Blocks · USD)
+  </h2>
+  <table class="two-col">
+    <tr>
+      <td>
+        <div class="budget-panel">
+          <table class="cost-tbl">
+            <tr class="total"><td>This Hexagon's Allocated CAPEX Share ({{ "%.1f%%"|format(simulation.allocated_cost_share_pct or 0) }})</td><td class="num">{{ simulation.allocated_capex_display }}</td></tr>
+            <tr><td>This Hexagon's Allocated Annual OPEX Share</td><td class="num">{{ simulation.allocated_annual_opex_display }}/yr</td></tr>
+            <tr><td>Full Station Radio Equipment ({{ economics.deployment_type }})</td><td class="num">{{ economics.radio_equipment_display }}</td></tr>
+            <tr><td>Full Station Civil, Power &amp; Backhaul ({{ economics.backhaul_mode }})</td><td class="num">{{ economics.civil_terrain_display }} + {{ economics.backhaul_display }}</td></tr>
+            <tr><td><b>Full Station Total CAPEX</b> (across {{ simulation.affected_hexes }} impacted blocks)</td><td class="num"><b>{{ economics.total_capex_display }}</b></td></tr>
+            {% if economics.est_annual_revenue_display %}
+            <tr><td>Station Footprint Revenue / After-Tax Payback</td><td class="num">{{ economics.est_annual_revenue_display }}/yr · {{ economics.payback_display }}</td></tr>
+            {% endif %}
+          </table>
+        </div>
+      </td>
+      <td>
+        <div class="budget-panel">
+          <span class="funding-badge">{{ economics.effectiveness_tier }} · {{ economics.funding_model }}</span>
+          <table class="econ-grid">
+            <tr>
+              <td class="econ-cell"><div class="elbl">Hexagon Share of CAPEX</div><div class="eval">{{ simulation.allocated_capex_display }}</div></td>
+              <td class="econ-cell"><div class="elbl">Station Impacted HH</div><div class="eval">{{ "{:,}".format(economics.estimated_households) }}</div></td>
+            </tr>
+            <tr>
+              <td class="econ-cell"><div class="elbl">Aligned Cost / Impacted HH</div><div class="eval">{{ economics.cost_per_household_display }}</div></td>
+              <td class="econ-cell"><div class="elbl">Aligned Cost / Resident</div><div class="eval">{{ economics.cost_per_resident_display }}</div></td>
+            </tr>
+          </table>
+          <p class="viab-note">Cost is distributed proportionally by impacted population across all {{ simulation.affected_hexes }} affected micro-blocks so every Hexagon Simulation Effect Report reconciles exactly to the General Simulation Report total ({{ economics.total_capex_display }}).</p>
+        </div>
+      </td>
+    </tr>
+  </table>
+  {% else %}
+  <h2>Regional Planning Note (Run Station Simulation for Cost &amp; RF Analysis)</h2>
+  <div class="impact-box" style="margin-bottom:1.8mm;">
+    <b>Default Priority Region Statistics Report:</b> Single-hexagon CAPEX is intentionally omitted because real stations cover surrounding underserved, improvement, and priority neighborhoods together. Open the <b>Deployment &amp; Tower-Upgrade Simulator</b> on this priority zone to get AI-recommended station placement/upgrade options, RF signal waves, and proportionally distributed cost reports.
+  </div>
+  {% endif %}
+
+  <h2>Investment Viability &amp; Local Site Conditions</h2>
+  <table class="two-col">
+    <tr>
+      <td>
+        <table class="drivers">
+          <tr><th>Main Local Condition</th><th>Value</th><th>Site Assessment</th></tr>
+          {% for r in reasons[:5] %}
+          <tr>
+            <td>{{ r.label }}</td>
+            <td><b>{{ r.display_value or ("%.1f"|format(r.value)) }}</b></td>
+            <td class="assess">{{ r.assessment or ("Favorable condition" if r.shap >= 0 else "Constraining condition") }}</td>
+          </tr>
+          {% endfor %}
+        </table>
+      </td>
+      <td>
+        <div class="impact-box">
+          <b>Deployment Viability &amp; Decision Summary</b>
+          <ul>
+            {% if simulation is defined and simulation and economics %}
+            <li><b>Viability &amp; Funding Path:</b> Rated <b>{{ economics.effectiveness_tier }}</b> ({{ economics.cost_per_household_display }}/household) — recommended via <b>{{ economics.funding_model }}</b>.</li>
+            {% endif %}
+            {% if whatif and whatif.after_mbps is not none %}
+              {% if site.measured_download_kbps is not none %}
+              <li><b>Service Uplift:</b> Measured local speed is <b>{{ "%.1f"|format(site.measured_download_kbps / 1000) }} Mb/s</b> ({{ site.fixed_tests }} tests); expansion is projected to lift speeds toward <b>{{ "%.1f"|format(whatif.after_mbps) }} Mb/s</b>.</li>
+              {% else %}
+              <li><b>Service Uplift:</b> Typical speeds are projected to rise from <b>{{ "%.1f"|format(whatif.before_mbps) }}</b> to <b>{{ "%.1f"|format(whatif.after_mbps) }} Mb/s</b> (+{{ "%.1f"|format(whatif.uplift_mbps) }} Mb/s).</li>
+              {% endif %}
+            {% endif %}
+            <li><b>Public Sites &amp; Community Reach:</b> Serves <b>{{ site.schools_count }}</b> education site(s) and <b>{{ site.health_facilities_count }}</b> health facility(ies){% if site.nearby_facilities %} including {{ site.nearby_facilities[:2] | map(attribute='name') | join(', ') }}{% endif %}.</li>
+            <li><b>Civil &amp; Road Readiness:</b> Elevation <b>{{ "%.0f"|format(site.elevation_m) }} m</b> ({{ "%.1f°"|format(site.slope_deg) }} slope, {{ site.terrain_cost_tier }}){% if site.dist_road_km is not none %}; <b>{{ "%.1f km"|format(site.dist_road_km) }}</b> to nearest main road{% endif %}.</li>
+          </ul>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="tech-strip">
+    <b>Nearest 4G/5G/ULAK Towers:</b>
+    Turkcell {{ "%.1f km"|format(site.dist_turkcell_km) if site.dist_turkcell_km is not none else "–" }} |
+    Vodafone {{ "%.1f km"|format(site.dist_vodafone_km) if site.dist_vodafone_km is not none else "–" }} |
+    Türk Telekom {{ "%.1f km"|format(site.dist_turk_telekom_km) if site.dist_turk_telekom_km is not none else "–" }} |
+    ULAK {{ "%.1f km"|format(site.dist_ulak_km) if (site.dist_ulak_km is defined and site.dist_ulak_km is not none) else "–" }} ·
+    <b>Planning Mode:</b> {{ "Terrain & Build-Cost Balanced" if site.use_cost_weights else "Community Impact First" }} ·
+    <b>Ref ID:</b> {{ site.h3 }}
+  </div>
+
+  <p class="foot">
+    {% if simulation is defined and simulation and economics %}<b>Budget Note:</b> Planning estimates in USD calibrated to ITU/GSMA &amp; World Bank 4.5G/5G benchmarks, Copernicus DEM slopes, TÜİK 2025 household size (3.08/HH), BTK Q4 2025 ARPU ($10/mo), and Turkish statutory levies (16.35%) &amp; 25% corporate tax. {% endif %}
+    <b>Goal:</b> ITU 10 Mb/s (UN SDG 9.c). <b>Sources:</b> Ookla®, OpenCelliD, WorldPop, OSM, Copernicus DEM. Planning estimates only.
+  </p>
+</body></html>

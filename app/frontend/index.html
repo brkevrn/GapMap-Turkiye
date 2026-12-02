@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <title>GapMap Türkiye — Explainable AI Broadband Planner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <link href="/static/styles.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/h3-js@4.1.0/dist/h3-js.umd.js"></script>
+  <script src="https://unpkg.com/deck.gl@9.0.35/dist.min.js"></script>
+</head>
+<body>
+  <div id="map" role="application" aria-label="GapMap Türkiye interactive broadband map"></div>
+
+  <!-- Top-Center Mode Bar: Pure Res-9 Indicator + Satellite 3D / Nightlights Controls -->
+  <div id="topModeBar" class="top-mode-bar">
+    <div id="resolutionPill" class="resolution-pill detail-mode" aria-live="polite">
+      <span class="res-dot"></span>
+      <span id="resolutionLabel">H3 Res-9 · ~0.11 km² Micro-Blocks</span>
+    </div>
+    <div id="satelliteTopControls" class="sat-top-controls hidden" role="group" aria-label="Satellite Earth and Nightlights controls">
+      <button id="nightlightsToggleBtn" class="top-mode-btn" type="button" aria-pressed="false" title="Toggle NASA VIIRS Nighttime Lights over Türkiye">
+        🌙 Nightlights Mode
+      </button>
+      <button id="satHexToggleBtn" class="top-mode-btn active" type="button" aria-pressed="true" title="Show or hide coverage hexagons over satellite imagery">
+        Hexes: ON
+      </button>
+    </div>
+  </div>
+
+  <!-- Active Simulation Mode Bar (Top-Center, shown only when a simulation is applied to map & reports) -->
+  <div id="activeSimBanner" class="active-sim-banner hidden" role="status" aria-live="polite">
+    <span class="sim-live-dot"></span>
+    <span id="activeSimText" class="active-sim-text">Active Simulation</span>
+    <button id="portfolioPdfBtn" class="sim-bar-btn" type="button" title="Download cumulative General Simulation Report or multi-site Portfolio PDF">📄 General Simulation PDF</button>
+    <button id="editActiveSimBtn" class="sim-bar-btn" type="button">Edit Simulator</button>
+    <button id="clearActiveSimBtn" class="sim-bar-btn sim-bar-clear" type="button">✕ Remove Simulation</button>
+  </div>
+
+  <button id="expandControlsBtn" class="floating-toggle hidden" type="button" aria-label="Open map controls">
+    ☰ Map Controls
+  </button>
+
+  <!-- LEFT DOCK: Responsive Viewport-Adaptive Solid Sidebar (1080p / 1440p / 4K safe, zero scrollbar bleed) -->
+  <aside id="controlsDrawer" class="controls-drawer" aria-label="Map controls and legend">
+    <div class="drawer-header">
+      <div class="brand-wrap">
+        <h1 class="brand-title">GapMap Türkiye</h1>
+        <p class="brand-sub">Broadband Expansion Planner · SDG 9.c</p>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggle" class="theme-pill" type="button" title="Toggle Light / Dark theme" aria-label="Switch color theme">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+          <span id="themeLabel">Dark</span>
+        </button>
+        <button id="collapseControlsBtn" class="icon-btn" type="button" title="Collapse sidebar" aria-label="Collapse sidebar">«</button>
+      </div>
+    </div>
+
+    <div class="drawer-body">
+      <div class="drawer-top-controls">
+        <!-- Unified Map Legend -->
+        <section class="panel-section">
+          <div class="section-heading">
+            <span>Coverage Legend</span>
+            <span id="hexCountBadge" class="count-badge">Loading…</span>
+          </div>
+          <div class="legend-grid">
+            <div class="legend-item">
+              <span class="swatch sw-under"></span>
+              <span class="legend-lbl">Underserved (&lt;10 Mb/s)</span>
+              <span id="cntUnderserved" class="legend-cnt">–</span>
+            </div>
+            <div class="legend-item">
+              <span class="swatch sw-imp"></span>
+              <span class="legend-lbl">Potential Improvement (10–25 Mb/s)</span>
+              <span id="cntImprovement" class="legend-cnt">–</span>
+            </div>
+            <div class="legend-item">
+              <span class="swatch sw-served"></span>
+              <span class="legend-lbl">Served (&ge;10 Mb/s)</span>
+              <span id="cntServed" class="legend-cnt">–</span>
+            </div>
+            <div class="legend-item">
+              <span class="swatch sw-site"></span>
+              <span class="legend-lbl">Recommended Expansion Site (Res-9)</span>
+              <span id="cntSites" class="legend-cnt">100</span>
+            </div>
+            <div class="legend-item">
+              <span class="swatch sw-sim"></span>
+              <span class="legend-lbl">Simulated Hexagons</span>
+              <span id="cntSimulated" class="legend-cnt">0</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Clean 5-Tab Unified Coverage Filter -->
+        <section class="panel-section">
+          <div class="section-heading"><span>Coverage Layer Filter</span></div>
+
+          <div class="segmented seg-5" role="group" aria-label="Coverage status filter">
+            <button type="button" class="seg-btn active" data-filter="all" aria-pressed="true" title="Show every coverage layer">All</button>
+            <button type="button" class="seg-btn" data-filter="underserved" aria-pressed="false" title="Toggle Underserved (<10 Mb/s) layer">Underserved</button>
+            <button type="button" class="seg-btn" data-filter="improvement" aria-pressed="false" title="Toggle Potential Improvement Zones (10–25 Mb/s) layer">Improve</button>
+            <button type="button" class="seg-btn" data-filter="served" aria-pressed="false" title="Toggle Served (≥10 Mb/s) layer">Served</button>
+            <button type="button" class="seg-btn" data-filter="simulated" aria-pressed="false" title="Toggle Simulated Hexagons layer">Simulated</button>
+          </div>
+
+          <label class="field-row">
+            <span>Province focus</span>
+            <select id="provinceSelect" class="select-input">
+              <option value="">All 81 provinces</option>
+            </select>
+          </label>
+
+          <!-- Address / Place Search snapping directly to closest Res-9 hexagon -->
+          <div class="address-search-wrap">
+            <div class="address-search-bar">
+              <input
+                id="addressSearchInput"
+                class="search-input address-input"
+                type="search"
+                autocomplete="off"
+                placeholder="Search address, district, village, POI…"
+                aria-label="Search Turkish address or place to locate closest hexagon"
+              />
+              <button id="addressSearchBtn" class="address-find-btn" type="button" title="Find address and snap to closest hexagon" aria-label="Search address">
+                🔍 Find
+              </button>
+            </div>
+            <div id="addressDropdown" class="address-dropdown hidden" role="listbox" aria-label="Address search suggestions"></div>
+          </div>
+
+          <label class="toggle-row">
+            <span>Show recommended sites</span>
+            <input type="checkbox" id="showSites" checked />
+          </label>
+
+          <label class="toggle-row">
+            <span>Show operator cell towers</span>
+            <input type="checkbox" id="showTowers" />
+          </label>
+
+          <div id="towerFilterRow" class="tower-filter-row hidden" role="group" aria-label="Filter mobile operator towers">
+            <button type="button" class="op-chip active" data-op="all">All</button>
+            <button type="button" class="op-chip" data-op="Turkcell"><span class="op-dot op-tc"></span>Turkcell</button>
+            <button type="button" class="op-chip" data-op="Vodafone"><span class="op-dot op-vf"></span>Vodafone</button>
+            <button type="button" class="op-chip" data-op="Türk Telekom"><span class="op-dot op-tt"></span>TT</button>
+            <button type="button" class="op-chip" data-op="Shared / ULAK"><span class="op-dot op-ulak"></span>ULAK</button>
+            <button type="button" id="legacyTowersChip" class="op-chip legacy-chip" aria-pressed="false" title="Include legacy 3G UMTS / 2G GSM upgradeable masts">+3G/2G</button>
+          </div>
+
+          <label class="toggle-row">
+            <span>Show broadband &amp; telecom infra</span>
+            <input type="checkbox" id="showTelecomInfra" />
+          </label>
+
+          <div id="infraFilterRow" class="tower-filter-row hidden" role="group" aria-label="Filter broadband infrastructure">
+            <button type="button" class="infra-chip active" data-cat="all">All</button>
+            <button type="button" class="infra-chip" data-cat="ixp"><span class="op-dot infra-ixp"></span>IXP</button>
+            <button type="button" class="infra-chip" data-cat="submarine"><span class="op-dot infra-sub"></span>Subsea</button>
+            <button type="button" class="infra-chip" data-cat="data_center"><span class="op-dot infra-dc"></span>DC</button>
+            <button type="button" class="infra-chip" data-cat="exchange"><span class="op-dot infra-exch"></span>Exchange</button>
+            <button type="button" class="infra-chip" data-cat="fiber_node"><span class="op-dot infra-fib"></span>Fiber</button>
+            <button type="button" class="infra-chip" data-cat="relay_tower"><span class="op-dot infra-rel"></span>Relay</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Slider-Only Expansion Siting Planner (Dynamic Height Sites List) -->
+      <section class="panel-section sites-section">
+        <div class="section-heading">
+          <span>Expansion Siting Planner</span>
+          <span id="budgetBadge" class="accent-badge">100 sites</span>
+        </div>
+
+        <div class="segmented seg-2" role="group" aria-label="Priority siting tier">
+          <button type="button" class="tier-btn active" data-tier="underserved" title="ITU Universal Service priority sites (<10 Mb/s)">Underserved (&lt;10)</button>
+          <button type="button" class="tier-btn" data-tier="improvement" title="High-ROI Potential Improvement Zones (10–25 Mb/s)">Improvement (10–25)</button>
+        </div>
+
+        <div class="slider-wrap">
+          <input type="range" id="budgetSlider" min="0" max="3" step="1" value="0" aria-label="Expansion site budget tier (100, 250, 500, 1000)" />
+          <div class="slider-labels">
+            <span data-tier="0">100</span>
+            <span data-tier="1">250</span>
+            <span data-tier="2">500</span>
+            <span data-tier="3">1000</span>
+          </div>
+        </div>
+
+        <label class="toggle-row">
+          <span>Factor in terrain &amp; build cost ($)</span>
+          <input type="checkbox" id="useCostToggle" />
+        </label>
+
+        <div id="sitingSummary" class="siting-summary">Computing balanced community &amp; school priorities…</div>
+
+        <div class="sites-header-row">
+          <span class="sub-heading" id="sitesListTitle">Priority Sites (100)</span>
+        </div>
+        <input
+          id="siteSearchInput"
+          class="search-input"
+          type="search"
+          placeholder="Search village, province, #rank, or H3 hex code…"
+          aria-label="Filter priority sites or jump to H3 hex code"
+        />
+        <div id="topSitesList" class="sites-list" role="list"></div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- RIGHT FLOATING CARD: Decoupled Zone / Recommended Site Inspection Popup -->
+  <section id="inspectorPopup" class="inspector-popup hidden" role="dialog" aria-label="Selected zone or site briefing">
+    <div id="popupHeader" class="popup-header">
+      <div class="popup-header-text">
+        <div id="popupBadges" class="popup-badges"></div>
+        <h2 id="popupTitle" class="popup-title">Loading…</h2>
+        <div class="popup-sub-row">
+          <div id="popupSubtitle" class="popup-sub"></div>
+          <button id="popupLocateBtn" class="popup-locate-btn" type="button" title="Go to this hexagon on the map" aria-label="Go to this hexagon on the map">
+            <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 15L15 5M8 5h7v7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <button id="closePopupBtn" class="popup-close" type="button" title="Close (Esc)" aria-label="Close popup">×</button>
+    </div>
+
+    <div id="popupContent" class="popup-body"></div>
+
+    <div id="popupFooter" class="popup-footer"></div>
+  </section>
+
+  <!-- STREET VIEW INSPECTOR MODAL (Dedicated from Selected Hexagon / Site Popup) -->
+  <div id="streetViewModal" class="sv-backdrop hidden" role="dialog" aria-modal="true" aria-label="Street View inspector">
+    <div class="sv-modal">
+      <div class="sv-header">
+        <div>
+          <h3 id="svTitle" class="sv-title">Street View Inspector</h3>
+          <div id="svCoords" class="sv-coords"></div>
+        </div>
+        <button id="closeStreetModalBtn" class="popup-close" type="button" title="Close (Esc)" aria-label="Close Street View">×</button>
+      </div>
+      <div id="svViewport" class="sv-viewport">
+        <div id="svMiniMap" class="sv-minimap"></div>
+        <iframe id="svEmbedFrame" class="sv-iframe hidden" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Google Street View 360°"></iframe>
+      </div>
+      <div class="sv-footer">
+        <div class="sv-actions">
+          <a id="svGooglePanoLink" class="btn-primary sv-btn" href="#" target="_blank" rel="noopener noreferrer">
+            🌍 Open 360° Google Street View ↗
+          </a>
+          <a id="svGoogleSatLink" class="btn-secondary sv-btn" href="#" target="_blank" rel="noopener noreferrer">
+            🛰️ Google Maps Satellite ↗
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE DEPLOYMENT & TOWER-UPGRADE SIMULATOR MODAL -->
+  <div id="simulatorModal" class="sim-backdrop hidden" role="dialog" aria-modal="true" aria-label="Deployment and tower upgrade simulator">
+    <div class="sim-modal">
+      <div class="sim-header">
+        <div class="sim-header-left">
+          <h3 id="simTitle" class="sim-title">Deployment &amp; Tower-Upgrade Simulator</h3>
+          <div id="simSubtitle" class="sim-sub">Loading footprint…</div>
+        </div>
+        <div class="sim-header-controls">
+          <div class="sim-mode-tabs" role="tablist" aria-label="Simulation mode">
+            <button id="simModeNewBtn" class="sim-tab active" type="button" data-mode="new_site">Build New Station</button>
+            <button id="simModeUpgBtn" class="sim-tab" type="button" data-mode="upgrade_tower">Upgrade Existing Tower</button>
+          </div>
+          <div class="sim-view-tabs" role="group" aria-label="Map preview state">
+            <button id="simViewAfterBtn" class="sim-view-btn active" type="button" data-view="after">After</button>
+            <button id="simViewBeforeBtn" class="sim-view-btn" type="button" data-view="before">Before</button>
+            <button id="simWaveToggleBtn" class="sim-view-btn active" type="button" title="Toggle terrain-warped RF signal wave contours">RF Waves</button>
+            <button id="simNearbyLosToggleBtn" class="sim-view-btn active" type="button" title="Toggle nearby stations LoS sightlines">Nearby LoS</button>
+          </div>
+          <button id="closeSimModalBtn" class="popup-close" type="button" title="Close (Esc)" aria-label="Close simulator">×</button>
+        </div>
+      </div>
+
+      <div class="sim-body">
+        <div class="sim-map-pane">
+          <div id="simMap" class="sim-map"></div>
+          <div id="simMapHint" class="sim-map-hint">Click anywhere on the map to move the proposed station</div>
+          <div id="simBasemapSwitch" class="sim-basemap-switch" role="group" aria-label="Simulator map style">
+            <button type="button" class="sim-base-btn active" data-basemap="2d" aria-pressed="true" title="Standard 2D street map">2D</button>
+            <button type="button" class="sim-base-btn" data-basemap="terrain" aria-pressed="false" title="Topographic terrain hillshade relief">Terrain</button>
+            <button type="button" class="sim-base-btn" data-basemap="earth" aria-pressed="false" title="Satellite Earth imagery with relief">Earth</button>
+          </div>
+          <div class="sim-legend">
+            <span><i class="sim-sw sw-new"></i>Newly ≥10</span>
+            <span><i class="sim-sw sw-imp"></i>Improved &lt;10</span>
+            <span><i class="sim-sw sw-srv"></i>Boosted</span>
+            <span><i class="sim-sw sw-blk"></i>Ridge Blk</span>
+            <span class="sim-leg-sep">|</span>
+            <span><i class="sim-sw sw-rf-strong"></i>Strong</span>
+            <span><i class="sim-sw sw-rf-good"></i>Good</span>
+            <span><i class="sim-sw sw-rf-mod"></i>Mod</span>
+            <span><i class="sim-sw sw-rf-weak"></i>Weak Wave</span>
+          </div>
+        </div>
+
+        <aside class="sim-side">
+          <div id="simSideContent" class="sim-side-scroll">
+            <div class="kpi-note">Computing RF signal waves, Copernicus DEM LoS &amp; AI Placement Advisor…</div>
+          </div>
+          <div class="sim-footer">
+            <button id="applySimBtn" class="btn-primary sim-apply-btn" type="button">Apply to Map &amp; Reports</button>
+            <a id="simImpactPdfLink" class="btn-secondary" href="#" target="_blank" rel="noopener" title="Cumulative General Simulation Report PDF covering all affected micro-blocks">📄 General Simulation Report PDF</a>
+            <button id="deapplySimBtn" class="btn-danger-outline hidden" type="button">✕ Remove</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

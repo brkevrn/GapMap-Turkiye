@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 7.5mm 10mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", "DejaVu Sans", Arial, sans-serif; font-size: 8.1pt; color: #0F172A; line-height: 1.26; margin: 0; }
+  .banner { background: #0F3D6E; color: #FFFFFF; padding: 3mm 4.2mm; border-radius: 2.2mm; margin-bottom: 2.2mm; break-inside: avoid; page-break-inside: avoid; }
+  .banner-top { width: 100%; border-collapse: collapse; }
+  .banner h1 { font-size: 12.2pt; margin: 0 0 0.5mm; }
+  .banner .sub { font-size: 7.6pt; color: #CBD5E1; margin: 0; }
+  .pill { display: inline-block; padding: 0.9mm 2.6mm; border-radius: 99px; font-size: 7.2pt; font-weight: 700; background: #4F46E5; color: #FFFFFF; border: 1px solid #C7D2FE; white-space: nowrap; }
+  .exec-box { background: #EEF2FF; border-left: 3.5px solid #4F46E5; border-radius: 0 2mm 2mm 0; padding: 2mm 3.2mm; margin-bottom: 2.2mm; break-inside: avoid; page-break-inside: avoid; }
+  .exec-box .eyebrow { font-size: 6.7pt; font-weight: 700; color: #3730A3; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 0.4mm; }
+  .exec-box p { margin: 0; font-size: 8pt; color: #1E293B; }
+  .map-section { margin-bottom: 2.2mm; break-inside: avoid; page-break-inside: avoid; }
+  .chart-title { font-size: 7.4pt; font-weight: 700; color: #0F3D6E; margin: 0 0 0.9mm; }
+  .legend-strip { font-size: 6.9pt; color: #475569; margin-top: 0.9mm; }
+  .leg-dot { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 3px; vertical-align: middle; }
+  .kpi-grid { width: 100%; border-collapse: separate; border-spacing: 1.6mm 0; margin: 0 -1.6mm 2.1mm; break-inside: avoid; page-break-inside: avoid; }
+  .kpi { width: 16.6%; background: #F8FAFC; border: 1px solid #CBD5E1; border-top: 2.5px solid #0F3D6E; border-radius: 1.8mm; padding: 1.5mm 1.9mm; vertical-align: top; }
+  .kpi.kpi-good { border-top-color: #16A34A; }
+  .kpi.kpi-indigo { border-top-color: #4F46E5; }
+  .kpi .lbl { font-size: 6.1pt; text-transform: uppercase; color: #64748B; letter-spacing: 0.25px; margin-bottom: 0.35mm; }
+  .kpi .val { font-size: 10.3pt; font-weight: 700; color: #0F172A; display: block; }
+  .kpi .note { font-size: 6.2pt; color: #475569; margin-top: 0.35mm; }
+  h2 { font-size: 8.5pt; color: #0F3D6E; text-transform: uppercase; letter-spacing: 0.4px; border-bottom: 1.2px solid #CBD5E1; padding-bottom: 0.55mm; margin: 2.4mm 0 1.4mm; break-after: avoid; page-break-after: avoid; }
+  .chart-wrap { break-inside: avoid; page-break-inside: avoid; margin-bottom: 2mm; }
+  .two-col { width: 100%; border-collapse: collapse; margin-bottom: 2mm; break-inside: avoid; page-break-inside: avoid; }
+  .two-col > tbody > tr > td { width: 50%; vertical-align: top; }
+  .two-col > tbody > tr > td:first-child { padding-right: 1.8mm; }
+  .two-col > tbody > tr > td:last-child { padding-left: 1.8mm; }
+  .budget-panel { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 2mm; padding: 1.9mm 2.5mm; break-inside: avoid; page-break-inside: avoid; }
+  .cost-tbl { width: 100%; border-collapse: collapse; font-size: 7.3pt; }
+  .cost-tbl td { padding: 0.85mm 0.8mm; border-bottom: 1px solid #E2E8F0; }
+  .cost-tbl td.num { text-align: right; font-weight: 700; white-space: nowrap; color: #0F172A; }
+  .cost-tbl tr.total td { border-top: 1.4px solid #0F3D6E; border-bottom: none; font-weight: 700; color: #0F3D6E; font-size: 7.7pt; padding-top: 1mm; }
+  .funding-badge { display: inline-block; padding: 0.75mm 2.1mm; border-radius: 99px; font-size: 6.9pt; font-weight: 700; background: #DBEAFE; color: #1E3A8A; border: 1px solid #93C5FD; margin-bottom: 1.1mm; }
+  .econ-grid { width: 100%; border-collapse: separate; border-spacing: 1.2mm; margin: 0 -1.2mm 0.9mm; }
+  .econ-cell { background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 1.4mm; padding: 1.1mm 1.5mm; width: 50%; }
+  .econ-cell .elbl { font-size: 6.1pt; text-transform: uppercase; color: #64748B; }
+  .econ-cell .eval { font-size: 8.6pt; font-weight: 700; color: #0F172A; }
+  .viab-note { font-size: 6.9pt; color: #334155; margin: 0.6mm 0 0; }
+  table.data-tbl { width: 100%; border-collapse: collapse; font-size: 7.15pt; margin-bottom: 2.2mm; }
+  table.data-tbl thead { display: table-header-group; }
+  table.data-tbl tr { break-inside: avoid; page-break-inside: avoid; }
+  table.data-tbl th { background: #F1F5F9; color: #334155; text-align: left; padding: 1.15mm 1.4mm; border-bottom: 1px solid #CBD5E1; font-size: 6.6pt; text-transform: uppercase; }
+  table.data-tbl th.num, table.data-tbl td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.data-tbl td { padding: 1mm 1.4mm; border-bottom: 1px solid #E2E8F0; }
+  .badge { display: inline-block; padding: 0.35mm 1.5mm; border-radius: 99px; font-size: 6.2pt; font-weight: 700; color: #FFFFFF; white-space: nowrap; }
+  .badge.newly_served { background: #16A34A; }
+  .badge.improved_underserved { background: #D97706; }
+  .badge.served_boosted { background: #0284C7; }
+  .badge.ridge_blocked { background: #64748B; }
+  .badge.unchanged { background: #94A3B8; }
+  .st-chip { display: inline-block; padding: 0.3mm 1.3mm; border-radius: 4px; font-size: 6.2pt; font-weight: 700; background: #E0E7FF; color: #3730A3; margin-right: 1mm; }
+  .hex-code { display: inline-block; font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 6pt; color: #475569; background: #F1F5F9; border: 1px solid #E2E8F0; border-radius: 3px; padding: 0.1mm 1mm; margin-left: 1mm; white-space: nowrap; }
+  .inst-box { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 2mm; padding: 1.7mm 2.5mm; margin-bottom: 2mm; font-size: 7.25pt; break-inside: avoid; page-break-inside: avoid; }
+  .inst-chips { margin-top: 0.9mm; line-height: 1.5; }
+  .inst-chip { display: inline-block; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 4px; padding: 0.35mm 1.5mm; margin: 0 1mm 0.7mm 0; font-size: 6.8pt; color: #1E293B; }
+  .exp-block { margin-top: 3.2mm; padding-top: 2mm; border-top: 1.8px solid #0F3D6E; }
+  .exp-header { background: #F1F5F9; border-left: 3.5px solid #4F46E5; border-radius: 0 1.8mm 1.8mm 0; padding: 1.8mm 2.8mm; margin-bottom: 1.8mm; break-inside: avoid; page-break-inside: avoid; break-after: avoid; page-break-after: avoid; }
+  .exp-header-tbl { width: 100%; border-collapse: collapse; }
+  .exp-title { font-size: 9.2pt; font-weight: 700; color: #0F172A; margin: 0 0 0.35mm; }
+  .exp-sub { font-size: 7.1pt; color: #475569; margin: 0; }
+  .exp-pill { display: inline-block; padding: 0.6mm 2mm; border-radius: 99px; font-size: 6.6pt; font-weight: 700; background: #4F46E5; color: #FFFFFF; white-space: nowrap; }
+  .foot { font-size: 6.35pt; color: #64748B; border-top: 1px solid #E2E8F0; padding-top: 1.2mm; margin-top: 2mm; break-inside: avoid; page-break-inside: avoid; }
+</style>
+</head><body>
+  <!-- CONTINUOUS EXECUTIVE REPORT: SCENARIO BRIEF, FOOTPRINT MAP, FINANCIALS & AFFECTED BLOCKS -->
+  <div class="banner">
+    <table class="banner-top"><tr>
+      <td>
+        <h1>
+          {% if is_portfolio %}
+            {{ project }} — Portfolio Simulation Report ({{ stations | length }} Expansions)
+          {% else %}
+            {{ project }} — General Simulation Report: {{ target_label }}
+          {% endif %}
+        </h1>
+        <p class="sub">
+          {% if is_portfolio %}
+            Combined Deduplicated Portfolio Totals &amp; Separate Per-Expansion Breakdowns · H3 Res-9 (~0.11 km² micro-blocks)
+          {% else %}
+            Cumulative Station-Wide Impact · {{ station.station_profile_label or station.label }} · {{ "%.4f°N, %.4f°E"|format(station.lat, station.lon) }} (Elev {{ "%.0f m"|format(station.elevation_m) }}, Mast {{ "%.0f m"|format(station.mast_height_m or 35) }}, {{ "%.0f MHz"|format(station.freq_mhz or 800) }})
+          {% endif %}
+        </p>
+      </td>
+      <td style="text-align:right; vertical-align:middle;">
+        <span class="pill">
+          {% if is_portfolio %}
+            {{ stations | length }} Active Expansions
+          {% elif mode == "upgrade_tower" %}
+            Existing Tower Upgrade
+          {% else %}
+            New 4.5G/5G Station
+          {% endif %}
+        </span>
+      </td>
+    </tr></table>
+  </div>
+
+  <div class="exec-box">
+    <div class="eyebrow">
+      {% if is_portfolio %}Combined Portfolio Executive Summary — Deduplicated Multi-Expansion Impact{% else %}Executive Impact Summary — Area-Wide Coverage &amp; Value{% endif %}
+    </div>
+    <p>{{ executive_summary }}</p>
+  </div>
+
+  {% if not is_portfolio and map_cutout_html %}
+  <div class="map-section">
+    <div class="chart-title">
+      Simulated Coverage Footprint Map ({{ summary.affected_hexes }} impacted Res-9 micro-blocks across full radio reach)
+    </div>
+    {{ map_cutout_html | safe }}
+    <div class="legend-strip">
+      <span class="leg-dot" style="background:#16A34A;"></span>Newly ≥10 Mb/s ({{ summary.newly_served_hexes }}) &nbsp;&nbsp;
+      <span class="leg-dot" style="background:#D97706;"></span>Improved &lt;10 Mb/s ({{ summary.improved_underserved_hexes }}) &nbsp;&nbsp;
+      <span class="leg-dot" style="background:#0284C7;"></span>Already-Served Boosted ({{ summary.served_boosted_hexes }}) &nbsp;&nbsp;
+      <span class="leg-dot" style="background:#64748B;"></span>Ridge Blocked ({{ summary.ridge_blocked_hexes }}) &nbsp;&nbsp;
+      <span class="leg-dot" style="background:#4F46E5; border-radius:50%;"></span>Simulated Station
+      {% if summary.signal_strong_hexes is defined %}
+      <br/><b>RF Wave Signal Tiers:</b>
+      Strong ≥−85 dBm ({{ summary.signal_strong_hexes }}) ·
+      Good −95 to −85 dBm ({{ summary.signal_good_hexes }}) ·
+      Moderate −105 to −95 dBm ({{ summary.signal_moderate_hexes }}) ·
+      Weak −115 to −105 dBm ({{ summary.signal_weak_hexes }}){% if station.max_reach_km %} · Max Terrain Reach: {{ "%.1f km"|format(station.max_reach_km) }}{% endif %}{% if summary.priority_sites_covered %} · Priority Sites Covered: <b>{{ summary.priority_sites_covered }}</b>{% endif %}
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <table class="kpi-grid">
+    <tr>
+      <td class="kpi kpi-good">
+        <div class="lbl">Lifted ≥10 Mb/s</div>
+        <span class="val">{{ summary.newly_served_hexes }}</span>
+        <div class="note">of {{ summary.underserved_before }} underserved blocks</div>
+      </td>
+      <td class="kpi kpi-good">
+        <div class="lbl">Newly Connected</div>
+        <span class="val">{{ "{:,.0f}".format(summary.residents_newly_above_10mbps) }}</span>
+        <div class="note">{{ "{:,.0f}".format(summary.total_population_impacted) }} total boosted</div>
+      </td>
+      <td class="kpi">
+        <div class="lbl">Buildings Covered</div>
+        <span class="val">{{ "{:,}".format(summary.total_buildings_impacted) }}</span>
+        <div class="note">{{ "{:,}".format(summary.buildings_newly_above_10mbps) }} in underserved areas</div>
+      </td>
+      <td class="kpi">
+        <div class="lbl">{% if summary.commercial_hubs_impacted %}Public &amp; Commercial Hubs{% else %}Public Institutions{% endif %}</div>
+        <span class="val">{{ (summary.public_sites_impacted or 0) + (summary.commercial_hubs_impacted or 0) }}</span>
+        <div class="note">{{ summary.schools_impacted }} edu · {{ summary.health_facilities_impacted }} health · {{ summary.civic_institutions_impacted }} civic{% if summary.commercial_hubs_impacted %} · {{ summary.commercial_hubs_impacted }} banks/malls{% endif %}</div>
+      </td>
+      <td class="kpi kpi-indigo">
+        <div class="lbl">Area Avg Speed</div>
+        <span class="val">{{ "%.1f → %.1f"|format(summary.mean_before_mbps, summary.mean_after_mbps) }}</span>
+        <div class="note">Mb/s · ITU: {{ "%.0f%% → %.0f%%"|format(summary.itu_compliance_before_pct, summary.itu_compliance_after_pct) }}</div>
+      </td>
+      <td class="kpi kpi-indigo">
+        <div class="lbl">{% if is_portfolio %}Combined Cost{% else %}Total Build Cost{% endif %}</div>
+        <span class="val">{{ economics.total_capex_display }}</span>
+        <div class="note">{{ economics.cost_per_household_display }}/hh · {{ economics.payback_display }}</div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="chart-wrap">
+    <h2>Footprint Speed Improvement &amp; Universal Broadband Compliance</h2>
+    {{ speed_compliance_svg | safe }}
+  </div>
+
+  {% if is_portfolio and stations %}
+  <h2>All Simulated Expansions Comparison ({{ stations | length }} Active Stations)</h2>
+  <table class="data-tbl">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Station / Target Area</th>
+        <th>Type</th>
+        <th class="num">Impacted</th>
+        <th class="num">Lifted ≥10</th>
+        <th class="num">Newly Served Pop</th>
+        <th class="num">Buildings</th>
+        <th class="num">Avg Speed (Mb/s)</th>
+        <th class="num">Est. CAPEX</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in stations %}
+      <tr>
+        <td><span class="st-chip">#{{ s.index or loop.index }}</span></td>
+        <td><b>{{ s.label }}</b> ({{ s.target_label }})</td>
+        <td>{{ "Upgrade" if s.mode == "upgrade_tower" else "New Site" }}</td>
+        <td class="num">{{ s.affected_hexes }}</td>
+        <td class="num"><b>{{ s.newly_served_hexes }}</b></td>
+        <td class="num">{{ "{:,.0f}".format(s.residents_newly_above_10mbps) }}</td>
+        <td class="num">{{ "{:,}".format(s.total_buildings_impacted) }}</td>
+        <td class="num">{{ "%.1f → %.1f"|format(s.mean_before_mbps, s.mean_after_mbps) }}</td>
+        <td class="num"><b>{{ s.capex_display }}</b></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <h2>{% if is_portfolio %}Combined Portfolio Financial Budget &amp; Catchment Economics (US Dollars){% else %}Area-Wide Financial Budget &amp; Realistic Catchment Economics (US Dollars){% endif %}</h2>
+  <table class="two-col">
+    <tr>
+      <td>
+        <div class="budget-panel">
+          <table class="cost-tbl">
+            <tr><td>Radio &amp; Active Equipment ({{ economics.deployment_type }})</td><td class="num">{{ economics.radio_equipment_display }}</td></tr>
+            <tr><td>Civil Works, Tower &amp; Terrain Difficulty</td><td class="num">{{ economics.civil_terrain_display }}</td></tr>
+            <tr><td>Backhaul Infrastructure ({{ economics.backhaul_mode }})</td><td class="num">{{ economics.backhaul_display }}</td></tr>
+            {% if is_portfolio and economics.capex_synergy_usd and economics.capex_synergy_usd > 0 %}
+            <tr><td>Sum of Individual Stations CAPEX (Gross)</td><td class="num">{{ economics.gross_capex_display }}</td></tr>
+            <tr><td style="color:#15803D;">Overlap Shared Backhaul &amp; Mobilization Synergy ({{ economics.overlap_hexes }} overlapping blocks)</td><td class="num" style="color:#15803D;">−{{ economics.capex_synergy_display }}</td></tr>
+            {% endif %}
+            <tr class="total"><td>{% if is_portfolio and economics.capex_synergy_usd and economics.capex_synergy_usd > 0 %}Net Adjusted Portfolio CAPEX{% else %}Total Estimated CAPEX{% endif %} (±20%: {{ economics.capex_range_display }})</td><td class="num">{{ economics.total_capex_display }}</td></tr>
+            <tr><td>Annual Operating Cost{% if is_portfolio and economics.opex_synergy_usd and economics.opex_synergy_usd > 0 %} (Net of {{ economics.opex_synergy_display }}/yr Shared O&amp;M){% else %} (Power, Maintenance, Lease){% endif %}</td><td class="num">{{ economics.annual_opex_display }}/yr</td></tr>
+            <tr><td>3-Year Total Cost of Ownership (CAPEX + 3× OPEX)</td><td class="num">{{ economics.three_year_tco_display }}</td></tr>
+            <tr><td>Est. Annual Subscriber Revenue (~${{ "%.0f"|format(economics.monthly_arpu_usd) }}/mo ex-tax ARPU)</td><td class="num">{{ economics.est_annual_revenue_display }}/yr</td></tr>
+            {% if economics.est_annual_ebitda_display %}
+            <tr><td>Est. Annual Site EBITDA (Net of 16.35% TR Levies, Core &amp; OPEX)</td><td class="num">{{ economics.est_annual_ebitda_display }}/yr</td></tr>
+            {% endif %}
+            <tr><td>Estimated After-Tax CAPEX Payback Period (25% Corp. Tax)</td><td class="num">{{ economics.payback_display }}</td></tr>
+          </table>
+        </div>
+      </td>
+      <td>
+        <div class="budget-panel">
+          <span class="funding-badge">{{ economics.effectiveness_tier }} · {{ economics.funding_model }}</span>
+          <table class="econ-grid">
+            <tr>
+              <td class="econ-cell">
+                <div class="elbl">Newly Served Households</div>
+                <div class="eval">{{ "{:,}".format(economics.newly_served_households) }}</div>
+              </td>
+              <td class="econ-cell">
+                <div class="elbl">Total Impacted Households</div>
+                <div class="eval">{{ "{:,}".format(economics.total_impacted_households) }}</div>
+              </td>
+            </tr>
+            <tr>
+              <td class="econ-cell">
+                <div class="elbl">Cost / Newly Served HH</div>
+                <div class="eval">{{ economics.cost_per_newly_served_household_display }}</div>
+              </td>
+              <td class="econ-cell">
+                <div class="elbl">Blended Cost / Impacted HH</div>
+                <div class="eval">{{ economics.cost_per_household_display }}</div>
+              </td>
+            </tr>
+            <tr>
+              <td class="econ-cell">
+                <div class="elbl">Expected Active Subscribers</div>
+                <div class="eval">{{ "{:,}".format(economics.total_impacted_subscribers) }}</div>
+              </td>
+              <td class="econ-cell">
+                <div class="elbl">Cost / Active Subscriber</div>
+                <div class="eval">{{ economics.cost_per_subscriber_display }}</div>
+              </td>
+            </tr>
+          </table>
+          <p class="viab-note">{{ economics.viability_note }}</p>
+        </div>
+      </td>
+    </tr>
+  </table>
+
+  <h2>Public Institutions &amp; Commercial Hubs Benefiting Inside Coverage Footprint ({{ (summary.public_sites_impacted or 0) + (summary.commercial_hubs_impacted or 0) }} Total)</h2>
+  <div class="inst-box">
+    <b>Anchor Reach:</b>
+    <b>{{ summary.schools_impacted }}</b> Education (Schools / Universities) ·
+    <b>{{ summary.health_facilities_impacted }}</b> Healthcare (Hospitals / Clinics) ·
+    <b>{{ summary.civic_institutions_impacted }}</b> Government, Libraries &amp; Civic{% if summary.commercial_hubs_impacted %} ·
+    <b>{{ summary.commercial_hubs_impacted }}</b> Banks &amp; Shopping Centres{% endif %} across all boosted areas.
+    {% if benefiting_facilities %}
+    <div class="inst-chips">
+      {% for f in benefiting_facilities[:18] %}
+      <span class="inst-chip"><b>{{ f.amenity_label }}:</b> {{ f.name }}{% if f.address %} ({{ f.address }}){% endif %}</span>
+      {% endfor %}
+      {% if benefiting_facilities | length > 18 %}
+      <span class="inst-chip">+{{ (benefiting_facilities | length) - 18 }} more public sites</span>
+      {% endif %}
+    </div>
+    {% else %}
+    <div style="margin-top:0.8mm; color:#64748B;">No named OpenStreetMap public facilities were mapped inside the boosted footprint blocks.</div>
+    {% endif %}
+  </div>
+
+  {% if not is_portfolio %}
+  <h2>Affected Micro-Blocks Breakdown &amp; Distributed Cost Allocation ({{ affected_rows | length }} Impacted — Reconciles to {{ economics.total_capex_display }})</h2>
+  <table class="data-tbl">
+    <thead>
+      <tr>
+        <th>Area / Neighborhood &amp; H3 Hex Code</th>
+        <th class="num">Dist</th>
+        <th>LoS</th>
+        <th class="num">RF Signal</th>
+        <th class="num">Residents</th>
+        <th class="num">Bldgs</th>
+        <th class="num">Before→After</th>
+        <th class="num">Cost Share</th>
+        <th>Outcome</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for h in affected_rows %}
+      <tr>
+        <td><b>{% if h.is_target %}★ {% endif %}{{ h.place_name or h.h3[-7:] }}</b>{% if h.province %} · {{ h.province }}{% endif %}<span class="hex-code">{{ h.h3 }}</span></td>
+        <td class="num">{{ "%.1f km"|format(h.dist_km) }}</td>
+        <td>{{ "Clear" if h.los_clear else ("%.0f m"|format(h.los_obstruction_m)) }}</td>
+        <td class="num">{% if h.rsrp_dbm is defined %}{{ "%.0f dBm"|format(h.rsrp_dbm) }}{% else %}–{% endif %}</td>
+        <td class="num">{{ "{:,.0f}".format(h.population) }}</td>
+        <td class="num">{{ "{:,}".format(h.building_count) }}</td>
+        <td class="num">{{ "%.1f"|format(h.before_mbps) }}→<b>{{ "%.1f"|format(h.after_mbps) }}</b></td>
+        <td class="num">{% if h.allocated_capex_display %}<b>{{ h.allocated_capex_display }}</b> ({{ "%.1f%%"|format(h.allocated_cost_share_pct or 0) }}){% else %}–{% endif %}</td>
+        <td>
+          <span class="badge {{ h.impact_class }}">
+            {% if h.impact_class == "newly_served" %}Newly ≥10
+            {% elif h.impact_class == "improved_underserved" %}Improved
+            {% elif h.impact_class == "served_boosted" %}Served +
+            {% elif h.impact_class == "ridge_blocked" %}Blocked
+            {% else %}Unchanged{% endif %}
+          </span>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% if is_portfolio and expansion_details %}
+  <h2>Individual Expansion Results ({{ expansion_details | length }} Separate Deployments)</h2>
+  {% for exp in expansion_details %}
+  <div class="exp-block">
+    <div class="exp-header">
+      <table class="exp-header-tbl"><tr>
+        <td>
+          <div class="exp-title">Expansion #{{ exp.index }} of {{ expansion_details | length }}: {{ exp.station.label }} — {{ exp.target_label }}</div>
+          <p class="exp-sub">
+            Coordinates: {{ "%.4f°N, %.4f°E"|format(exp.station.lat, exp.station.lon) }} (Elev {{ "%.0f m"|format(exp.station.elevation_m) }}) ·
+            {{ exp.summary.affected_hexes }} impacted Res-9 blocks · {{ exp.summary.newly_served_hexes }} lifted ≥10 Mb/s
+          </p>
+        </td>
+        <td style="text-align:right; vertical-align:middle;">
+          <span class="exp-pill">{{ "Existing Tower Upgrade" if exp.mode == "upgrade_tower" else "New 4.5G/5G Station" }}</span>
+        </td>
+      </tr></table>
+    </div>
+
+    {% if exp.map_cutout_html %}
+    <div class="map-section">
+      {{ exp.map_cutout_html | safe }}
+    </div>
+    {% endif %}
+
+    <table class="kpi-grid">
+      <tr>
+        <td class="kpi kpi-good">
+          <div class="lbl">Lifted ≥10 Mb/s</div>
+          <span class="val">{{ exp.summary.newly_served_hexes }}</span>
+          <div class="note">of {{ exp.summary.underserved_before }} underserved</div>
+        </td>
+        <td class="kpi kpi-good">
+          <div class="lbl">Newly Connected</div>
+          <span class="val">{{ "{:,.0f}".format(exp.summary.residents_newly_above_10mbps) }}</span>
+          <div class="note">{{ "{:,.0f}".format(exp.summary.total_population_impacted) }} boosted</div>
+        </td>
+        <td class="kpi">
+          <div class="lbl">Buildings</div>
+          <span class="val">{{ "{:,}".format(exp.summary.total_buildings_impacted) }}</span>
+          <div class="note">{{ "{:,}".format(exp.summary.buildings_newly_above_10mbps) }} underserved</div>
+        </td>
+        <td class="kpi">
+          <div class="lbl">{% if exp.summary.commercial_hubs_impacted %}Public &amp; Key Sites{% else %}Public Sites{% endif %}</div>
+          <span class="val">{{ (exp.summary.public_sites_impacted or 0) + (exp.summary.commercial_hubs_impacted or 0) }}</span>
+          <div class="note">{{ exp.summary.schools_impacted }} edu · {{ exp.summary.health_facilities_impacted }} health{% if exp.summary.commercial_hubs_impacted %} · {{ exp.summary.commercial_hubs_impacted }} banks/malls{% endif %}</div>
+        </td>
+        <td class="kpi kpi-indigo">
+          <div class="lbl">Avg Speed</div>
+          <span class="val">{{ "%.1f → %.1f"|format(exp.summary.mean_before_mbps, exp.summary.mean_after_mbps) }}</span>
+          <div class="note">ITU: {{ "%.0f%% → %.0f%%"|format(exp.summary.itu_compliance_before_pct, exp.summary.itu_compliance_after_pct) }}</div>
+        </td>
+        <td class="kpi kpi-indigo">
+          <div class="lbl">Build Cost</div>
+          <span class="val">{{ exp.economics.total_capex_display }}</span>
+          <div class="note">{{ exp.economics.cost_per_household_display }}/hh · {{ exp.economics.payback_display }}</div>
+        </td>
+      </tr>
+    </table>
+
+    <table class="two-col">
+      <tr>
+        <td>
+          <div class="budget-panel">
+            <table class="cost-tbl">
+              <tr><td>Radio ({{ exp.economics.deployment_type }})</td><td class="num">{{ exp.economics.radio_equipment_display }}</td></tr>
+              <tr><td>Civil Works &amp; Terrain</td><td class="num">{{ exp.economics.civil_terrain_display }}</td></tr>
+              <tr><td>Backhaul ({{ exp.economics.backhaul_mode }})</td><td class="num">{{ exp.economics.backhaul_display }}</td></tr>
+              <tr class="total"><td>Station CAPEX (±20%: {{ exp.economics.capex_range_display }})</td><td class="num">{{ exp.economics.total_capex_display }}</td></tr>
+              <tr><td>Annual OPEX / 3-Yr TCO</td><td class="num">{{ exp.economics.annual_opex_display }}/yr · {{ exp.economics.three_year_tco_display }}</td></tr>
+              <tr><td>Est. Revenue (~${{ "%.0f"|format(exp.economics.monthly_arpu_usd) }}/mo){% if exp.economics.est_annual_ebitda_display %} / EBITDA{% endif %}</td><td class="num">{{ exp.economics.est_annual_revenue_display }}/yr{% if exp.economics.est_annual_ebitda_display %} · {{ exp.economics.est_annual_ebitda_display }}{% endif %}</td></tr>
+            </table>
+          </div>
+        </td>
+        <td>
+          <div class="budget-panel">
+            <span class="funding-badge">{{ exp.economics.effectiveness_tier }} · {{ exp.economics.funding_model }}</span>
+            <table class="econ-grid">
+              <tr>
+                <td class="econ-cell">
+                  <div class="elbl">Newly Served HH</div>
+                  <div class="eval">{{ "{:,}".format(exp.economics.newly_served_households) }}</div>
+                </td>
+                <td class="econ-cell">
+                  <div class="elbl">Total Impacted HH</div>
+                  <div class="eval">{{ "{:,}".format(exp.economics.total_impacted_households) }}</div>
+                </td>
+              </tr>
+              <tr>
+                <td class="econ-cell">
+                  <div class="elbl">Blended Cost / HH</div>
+                  <div class="eval">{{ exp.economics.cost_per_household_display }}</div>
+                </td>
+                <td class="econ-cell">
+                  <div class="elbl">Active Subs / Payback</div>
+                  <div class="eval">{{ "{:,}".format(exp.economics.total_impacted_subscribers) }} · {{ exp.economics.payback_display }}</div>
+                </td>
+              </tr>
+            </table>
+          </div>
+        </td>
+      </tr>
+    </table>
+
+    {% if exp.benefiting_facilities %}
+    <div class="inst-box">
+      <b>Public Institutions in Expansion #{{ exp.index }} Footprint:</b>
+      <div class="inst-chips">
+        {% for f in exp.benefiting_facilities[:10] %}
+        <span class="inst-chip"><b>{{ f.amenity_label }}:</b> {{ f.name }}{% if f.address %} ({{ f.address }}){% endif %}</span>
+        {% endfor %}
+        {% if exp.benefiting_facilities | length > 10 %}
+        <span class="inst-chip">+{{ (exp.benefiting_facilities | length) - 10 }} more</span>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if exp.affected_rows %}
+    <table class="data-tbl">
+      <thead>
+        <tr>
+          <th>Expansion #{{ exp.index }} Affected Micro-Blocks ({{ exp.affected_rows | length }} Impacted) &amp; H3 Hex Code</th>
+          <th class="num">Dist</th>
+          <th>LoS</th>
+          <th class="num">Residents</th>
+          <th class="num">Buildings</th>
+          <th class="num">Before</th>
+          <th class="num">After</th>
+          <th class="num">Gain</th>
+          <th>Outcome</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in exp.affected_rows %}
+        <tr>
+          <td><b>{% if h.is_target %}★ {% endif %}{{ h.place_name or h.h3[-7:] }}</b>{% if h.province %} · {{ h.province }}{% endif %}<span class="hex-code">{{ h.h3 }}</span></td>
+          <td class="num">{{ "%.1f km"|format(h.dist_km) }}</td>
+          <td>{{ "Clear" if h.los_clear else ("%.0f m"|format(h.los_obstruction_m)) }}</td>
+          <td class="num">{{ "{:,.0f}".format(h.population) }}</td>
+          <td class="num">{{ "{:,}".format(h.building_count) }}</td>
+          <td class="num">{{ "%.1f"|format(h.before_mbps) }}</td>
+          <td class="num"><b>{{ "%.1f"|format(h.after_mbps) }}</b></td>
+          <td class="num">+{{ "%.1f"|format(h.uplift_mbps) }}</td>
+          <td>
+            <span class="badge {{ h.impact_class }}">
+              {% if h.impact_class == "newly_served" %}Newly ≥10
+              {% elif h.impact_class == "improved_underserved" %}Improved
+              {% elif h.impact_class == "served_boosted" %}Served +
+              {% elif h.impact_class == "ridge_blocked" %}Blocked
+              {% else %}Unchanged{% endif %}
+            </span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  <p class="foot">
+    <b>Financial &amp; Data Methodology:</b> {{ economics.sources_note }} Satellite building footprints sourced from Overture Maps (Google Open Buildings + Microsoft ML Footprints + OpenStreetMap). Households validated against TÜİK 2025 (3.08 people/household) and satellite building counts. All figures are for strategic planning only, not final engineering quotes.
+  </p>
+</body></html>
