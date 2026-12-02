@@ -142,7 +142,7 @@ GapMap/
 ### 1. Clone & Install Dependencies
 
 ```bash
-git clone https://github.com/brkevrn/GapMap-T-rkiye.git
+git clone https://github.com/brkevrn/GapMap-Turkiye.git
 cd GapMap-T-rkiye
 
 # Create and activate a virtual environment
